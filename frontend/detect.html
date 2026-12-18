@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>检测检验 · Face Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/detect.css" />
+</head>
+<body class="detect-page">
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="shell-top">
+    <a class="brand" href="/">
+      <span class="brand-mark">FA</span>
+      <span class="brand-text">
+        <strong>Face Access</strong>
+        <small>Detection Lab</small>
+      </span>
+    </a>
+    <nav class="shell-nav">
+      <a href="/">门禁</a>
+      <a class="on" href="/detect.html">检测</a>
+      <a href="/dataset.html">数据</a>
+      <a href="/train.html">训练</a>
+    </nav>
+    <div class="status-pill" id="health">连接中…</div>
+  </header>
+
+  <main class="lab">
+    <section class="frame">
+      <div class="frame-chrome">
+        <div class="mode-switch" role="tablist">
+          <button type="button" class="mode on" data-mode="camera">摄像头</button>
+          <button type="button" class="mode" data-mode="upload">上传</button>
+        </div>
+        <p class="frame-copy">摄像头实时检测人脸，并识别已注册用户</p>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <video id="video" playsinline muted></video>
+        <img id="preview" alt="" hidden />
+        <canvas id="overlay"></canvas>
+        <div class="empty" id="hint">
+          <span class="empty-ring"></span>
+          <strong>开始检验</strong>
+          <p>打开摄像头开始实时检测，或拖入 / 选择一张人脸照片</p>
+        </div>
+        <div class="live-tag" id="liveTag" hidden>LIVE</div>
+        <div class="pass-toast" id="passToast" hidden>
+          <div class="pass-toast-inner">
+            <div class="pass-badge">检测通过</div>
+            <div class="pass-name" id="passName">—</div>
+            <div class="pass-meta" id="passMeta">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="actions">
+          <button type="button" class="btn quiet" id="btnCamera">打开摄像头</button>
+          <button type="button" class="btn primary" id="btnLive">开始实时检测</button>
+          <label class="btn quiet file">
+            选择图片
+            <input id="fileInput" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="tunes">
+          <label class="tune">
+            <span>置信度 <b id="minScoreVal">0.70</b></span>
+            <input id="minScore" type="range" min="0.5" max="0.99" step="0.01" value="0.70" />
+          </label>
+          <label class="check"><input id="showRejected" type="checkbox" checked /><span>显示未通过</span></label>
+          <label class="check"><input id="doRecognize" type="checkbox" checked /><span>识别身份</span></label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="rail-head">
+        <h1>结果</h1>
+        <span class="rail-note">绿框通过 · 识别成功会弹窗</span>
+      </div>
+      <div class="id-card" id="idCard">
+        <div class="id-k">当前身份</div>
+        <div class="id-name" id="idName">未识别</div>
+        <div class="id-meta" id="idMeta">等待检测</div>
+      </div>
+
+      <div class="meters">
+        <div class="meter">
+          <span>Faces</span>
+          <strong id="faceCount">0</strong>
+        </div>
+        <div class="meter good">
+          <span>Passed</span>
+          <strong id="passCount">0</strong>
+        </div>
+        <div class="meter">
+          <span>Latency</span>
+          <strong id="latency">—</strong>
+        </div>
+      </div>
+
+      <div class="shot">
+        <img id="ann" alt="检测标注图" />
+        <div class="shot-cap">服务端标注回传</div>
+      </div>
+
+      <ul id="faceList" class="faces"></ul>
+      <details class="raw-wrap">
+        <summary>原始 JSON</summary>
+        <pre id="raw"></pre>
+      </details>
+    </aside>
+  </main>
+
+  <script src="/detect.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: face_access
+      MYSQL_USER: face
+      MYSQL_PASSWORD: face123456
+    ports: ["3307:3306"]
+    volumes: [face_mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      retries: 20
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      FACE_DB_DIALECT: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: face
+      MYSQL_PASSWORD: face123456
+      MYSQL_DATABASE: face_access
+      FACE_MQTT_ENABLED: "1"
+      MQTT_HOST: mqtt
+      FACE_API_PORT: 8002
+    ports: ["8002:8002"]
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+      - ./data:/app/data
+
+volumes:
+  face_mysql_data:

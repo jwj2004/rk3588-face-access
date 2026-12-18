@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人脸训练监控</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#10151c; --card:#18212b; --line:#2b3a48; --text:#e8eef3; --muted:#8ea0b0;
+      --accent:#3aa6ff; --ok:#3ddc97; --ng:#ff5a5f;
+      --font:"IBM Plex Sans",sans-serif; --mono:"IBM Plex Mono",monospace;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:var(--font);color:var(--text);
+      background:radial-gradient(900px 500px at 0% 0%,rgba(58,166,255,.16),transparent 50%),var(--bg)}
+    .top{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+    .title{font-weight:700}.sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+    .badge{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--muted)}
+    .dot.on{background:var(--ok);box-shadow:0 0 10px rgba(61,220,151,.55)} .dot.err{background:var(--ng)}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .meta{color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:10px 16px}
+    .bar{margin:14px 0 8px;height:14px;border-radius:999px;background:#0a1016;border:1px solid var(--line);overflow:hidden}
+    .fill{height:100%;width:0;background:linear-gradient(90deg,#1d6fb5,var(--accent));transition:width .35s}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    .kpi{background:#0f1620;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .kpi .l{color:var(--muted);font-size:.78rem}.kpi .v{font-family:var(--mono);font-size:1.2rem;margin-top:6px;font-weight:600}
+    .chart{margin-top:14px;height:220px;border:1px solid var(--line);border-radius:12px;background:#0a1016;padding:10px}
+    .chart svg{width:100%;height:100%}
+    .log{margin-top:12px;max-height:280px;overflow:auto;font-family:var(--mono);font-size:.78rem;line-height:1.5;
+      background:#0a1016;border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;color:#b7c9cf}
+    @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="title">Face Train Monitor</div>
+      <div class="sub">ECA-ResNet18 · LFW 训练过程</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="/dataset" style="color:#8ea0b0;font-size:.85rem;text-decoration:none;border:1px solid #2b3a48;padding:7px 12px;border-radius:999px">数据集</a>
+      <div class="badge" id="st"><span class="dot" id="dot"></span>连接中…</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card">
+      <h2 style="margin:0 0 10px;font-size:1rem">训练进度</h2>
+      <div class="meta" id="meta">等待日志…</div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="meta"><span id="pct">0%</span><span id="ep">—</span><span id="upd"></span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">当前 Loss</div><div class="v" id="loss">—</div></div>
+        <div class="kpi"><div class="l">当前 Acc</div><div class="v" id="acc">—</div></div>
+        <div class="kpi"><div class="l">Val Acc</div><div class="v" id="vacc">—</div></div>
+        <div class="kpi"><div class="l">Best 更新</div><div class="v" id="best">0</div></div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="log" id="log">等待训练日志…</div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v,n=4)=> (v==null||Number.isNaN(Number(v)))?'—':Number(v).toFixed(n);
+    function setStatus(t,m){$('dot').className='dot '+(m||'');$('st').innerHTML=`<span class="dot ${m||''}" id="dot"></span>${t}`}
+    function draw(series){
+      const el=$('chart');
+      if(!series||series.length<2){el.innerHTML='<div style="color:#8ea0b0;padding:12px">loss 曲线将随迭代更新</div>';return;}
+      const w=1000,h=200,pad=24;
+      const ys=series.map(s=>Number(s.loss)).filter(Number.isFinite);
+      const min=Math.min(...ys),max=Math.max(...ys),span=Math.max(1e-6,max-min);
+      const pts=series.map((s,i)=>{
+        const x=pad+(i/(series.length-1))*(w-pad*2);
+        const y=pad+(1-(Number(s.loss)-min)/span)*(h-pad*2);
+        return `${x},${y}`;
+      }).join(' ');
+      el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <polyline fill="none" stroke="#3aa6ff" stroke-width="3" points="${pts}"/>
+        <text x="${pad}" y="16" fill="#8ea0b0" font-size="14">${max.toFixed(3)}</text>
+        <text x="${pad}" y="${h-6}" fill="#8ea0b0" font-size="14">${min.toFixed(3)}</text>
+      </svg>`;
+    }
+    async function tick(){
+      try{
+        const d=await(await fetch('/api/train/status?t='+Date.now(),{cache:'no-store'})).json();
+        const running=!!d.running&&!d.done;
+        setStatus(d.done?'训练完成':running?'训练中':'等待训练', d.done?'':running?'on':'');
+        $('fill').style.width=(Number(d.percent)||0)+'%';
+        $('pct').textContent=(Number(d.percent)||0).toFixed(1)+'%';
+        $('ep').textContent=d.epoch?`Epoch ${d.epoch}/${d.total_epochs}`+(d.iter?` · Iter ${d.iter}/${d.iters_per_epoch}`:''):'—';
+        $('upd').textContent=d.updated_at?`刷新 ${d.updated_at}`:'';
+        $('loss').textContent=fmt(d.latest_loss);
+        $('acc').textContent=d.latest_acc==null?'—':(Number(d.latest_acc)*100).toFixed(2)+'%';
+        $('vacc').textContent=d.latest_val_acc==null?'—':(Number(d.latest_val_acc)*100).toFixed(2)+'%';
+        $('best').textContent=d.best_updates??0;
+        const ck=d.checkpoints||{};
+        $('meta').textContent=`设备 ${d.device||'—'} · ${d.data||'—'} · classes ${d.classes??'—'} / images ${d.images??'—'} · best ${ck.best?ck.best.size_mb+'MB':'尚未保存'}`+(d.source?' · 日志已连接':'');
+        draw(d.loss_series||[]);
+        $('log').textContent=(d.recent_logs||[]).join('\n')||'暂无日志';
+        $('log').scrollTop=$('log').scrollHeight;
+      }catch(e){
+        setStatus('监控异常: '+(e.message||e),'err');
+        $('log').textContent='请确认地址 http://127.0.0.1:8003/train\n'+String(e.message||e);
+      }
+    }
+    tick(); setInterval(tick,2000);
+  </script>
+</body>
+</html>

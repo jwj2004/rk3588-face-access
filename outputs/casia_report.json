@@ -1,0 +1,211 @@
+{
+  "root": "E:\\materials\\项目\\face_CNN\\CASIA-WebFace",
+  "num_identities": 10575,
+  "num_images": 494414,
+  "empty_identities": 0,
+  "empty_examples": [],
+  "ext_counter": {
+    ".jpg": 494414
+  },
+  "images_per_id": {
+    "min": 2,
+    "max": 804,
+    "mean": 46.75309692671395,
+    "median": 27.0,
+    "std": 59.52992241709943,
+    "p25": 19.0,
+    "p75": 48.0,
+    "p90": 91.0,
+    "hist": {
+      "==1": 0,
+      "2-2": 1,
+      "3-5": 5,
+      "6-10": 36,
+      "11-20": 3322,
+      "21-50": 4721,
+      "51-100": 1578,
+      "101-200": 611,
+      "201-500": 273,
+      "501-1000": 28,
+      ">1000": 0
+    }
+  },
+  "file_size_bytes": {
+    "min": 2423,
+    "max": 45873,
+    "mean": 8736.102927910617,
+    "median": 8492.0
+  },
+  "resolution_sample": {
+    "sampled": 800,
+    "corrupt": 0,
+    "corrupt_examples": [],
+    "width": {
+      "min": 250,
+      "max": 250,
+      "mean": 250.0
+    },
+    "height": {
+      "min": 250,
+      "max": 250,
+      "mean": 250.0
+    },
+    "square_ratio": 1.0,
+    "aspect_mean": 1.0
+  },
+  "top_identities": [
+    {
+      "id": "0004266",
+      "count": 804
+    },
+    {
+      "id": "0519456",
+      "count": 745
+    },
+    {
+      "id": "0000439",
+      "count": 711
+    },
+    {
+      "id": "0010736",
+      "count": 653
+    },
+    {
+      "id": "0515116",
+      "count": 648
+    },
+    {
+      "id": "0221043",
+      "count": 636
+    },
+    {
+      "id": "0424060",
+      "count": 629
+    },
+    {
+      "id": "0004770",
+      "count": 624
+    },
+    {
+      "id": "0358316",
+      "count": 617
+    },
+    {
+      "id": "0221046",
+      "count": 611
+    },
+    {
+      "id": "0688132",
+      "count": 610
+    },
+    {
+      "id": "1015262",
+      "count": 601
+    },
+    {
+      "id": "1433588",
+      "count": 590
+    },
+    {
+      "id": "0829576",
+      "count": 587
+    },
+    {
+      "id": "0000210",
+      "count": 582
+    }
+  ],
+  "bottom_identities": [
+    {
+      "id": "2986449",
+      "count": 2
+    },
+    {
+      "id": "0752398",
+      "count": 4
+    },
+    {
+      "id": "0741528",
+      "count": 4
+    },
+    {
+      "id": "0002325",
+      "count": 5
+    },
+    {
+      "id": "0772045",
+      "count": 5
+    },
+    {
+      "id": "3545234",
+      "count": 5
+    },
+    {
+      "id": "1968605",
+      "count": 6
+    },
+    {
+      "id": "0465285",
+      "count": 6
+    },
+    {
+      "id": "0478518",
+      "count": 7
+    },
+    {
+      "id": "0601423",
+      "count": 7
+    },
+    {
+      "id": "3496251",
+      "count": 7
+    },
+    {
+      "id": "1956803",
+      "count": 7
+    },
+    {
+      "id": "0005307",
+      "count": 7
+    },
+    {
+      "id": "0603321",
+      "count": 8
+    },
+    {
+      "id": "0371495",
+      "count": 8
+    }
+  ],
+  "counts_list_path": "outputs/casia_counts.json",
+  "showcase": [
+    {
+      "id": "1399051",
+      "count": 33,
+      "rel": "CASIA-WebFace/1399051/032.jpg"
+    },
+    {
+      "id": "1495350",
+      "count": 19,
+      "rel": "CASIA-WebFace/1495350/008.jpg"
+    },
+    {
+      "id": "0039148",
+      "count": 48,
+      "rel": "CASIA-WebFace/0039148/042.jpg"
+    },
+    {
+      "id": "0000185",
+      "count": 98,
+      "rel": "CASIA-WebFace/0000185/097.jpg"
+    },
+    {
+      "id": "2309517",
+      "count": 106,
+      "rel": "CASIA-WebFace/2309517/099.jpg"
+    }
+  ],
+  "issues": [
+    "未发现严重结构问题，可作为训练数据使用"
+  ]
+}

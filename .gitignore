@@ -1,0 +1,30 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# databases & uploads
+*.db
+uploads/*
+!uploads/.gitkeep
+logs/*
+
+# trained weights (too large for GitHub)
+outputs/checkpoints/*.pth
+outputs/checkpoints/*.onnx
+outputs/checkpoints/*.rknn
+!outputs/checkpoints/.gitkeep
+
+# datasets
+CASIA-WebFace/
+lfw_funneled/
+data/casia_webface/
+data/demo/
+*.tar
+*.zip
+*.tgz

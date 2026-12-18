@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企业智能门禁与身份核验</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <header class="top">
+    <div>
+      <div class="title">Face Access · 项目3</div>
+      <div class="sub">RK3588 企业智能门禁 · MTCNN + FaceNet/ArcFace</div>
+    </div>
+    <nav class="nav">
+      <a class="active" href="/">门禁</a>
+      <a href="/detect.html">检测</a>
+      <a href="/dataset.html">数据</a>
+      <a href="/train.html">训练</a>
+    </nav>
+    <div class="badge" id="health">连接中…</div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>人脸注册</h2>
+      <input id="enrollName" placeholder="姓名" />
+      <input id="enrollRfid" placeholder="RFID 卡号（可选）" />
+      <div class="enroll-cam">
+        <video id="enrollVideo" playsinline muted></video>
+        <img id="enrollPreview" alt="采集预览" hidden />
+      </div>
+      <div class="enroll-actions">
+        <button type="button" class="ghost" id="enrollCamBtn">打开摄像头</button>
+        <button type="button" class="ghost" id="enrollSnapBtn">拍照采集</button>
+        <label class="file-chip">选择图片
+          <input id="enrollFile" type="file" accept="image/*" hidden />
+        </label>
+      </div>
+      <button id="enrollBtn">注册入库</button>
+      <pre id="enrollMsg" class="msg"></pre>
+    </section>
+
+    <section class="card">
+      <h2>身份核验 / 开门</h2>
+      <div class="enroll-cam">
+        <video id="verifyVideo" playsinline muted></video>
+        <img id="verifyPreview" alt="核验预览" hidden />
+      </div>
+      <div class="enroll-actions">
+        <button type="button" class="ghost" id="verifyCamBtn">打开摄像头</button>
+        <button type="button" class="ghost" id="verifySnapBtn">拍照核验</button>
+        <label class="file-chip">选择图片
+          <input id="verifyFile" type="file" accept="image/*" hidden />
+        </label>
+      </div>
+      <input id="verifyRfid" placeholder="RFID（双因子，可选）" />
+      <label class="row">阈值 <input id="thr" type="range" min="0.2" max="0.9" step="0.01" value="0.55" /><span id="thrVal">0.55</span></label>
+      <label class="row"><input id="live" type="checkbox" checked /> 多帧活体过滤</label>
+      <button id="verifyBtn">开始核验</button>
+      <div class="result" id="verifyResult">—</div>
+      <img id="ann" alt="结果图" />
+      <pre id="verifyMsg" class="msg"></pre>
+    </section>
+
+    <section class="card wide">
+      <div class="head">
+        <h2>用户 / 开门日志</h2>
+        <button class="ghost" id="refresh">刷新</button>
+      </div>
+      <div class="split">
+        <div>
+          <h3>用户</h3>
+          <ul id="users"></ul>
+        </div>
+        <div>
+          <h3>日志</h3>
+          <ul id="logs"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
